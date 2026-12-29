@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rapport de sécurité VoIP — attaque_mixte.pcap</title>
+<style>
+  :root { --bg:#f7f8fa; --ink:#1d2329; --muted:#5b6670; --line:#dde1e6; --card:#fff;
+          --crit:#b02a37; --high:#d9534f; --medium:#e08e0b; --low:#2d8a4e; --info:#5b6670; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:15px/1.55 "Segoe UI",system-ui,Arial,sans-serif; }
+  .wrap { max-width:980px; margin:0 auto; padding:24px 18px 64px; }
+  h1 { font-size:1.5rem; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 18px; }
+  .cards { display:flex; gap:12px; flex-wrap:wrap; margin:16px 0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px;
+          padding:12px 16px; flex:1; min-width:130px; }
+  .card .n { font-size:1.6rem; font-weight:700; }
+  .card .l { color:var(--muted); font-size:.85rem; }
+  .sev { display:inline-block; border-radius:6px; color:#fff; padding:1px 8px; font-size:.78rem;
+         font-weight:700; }
+  .sev.critical{background:var(--crit)} .sev.high{background:var(--high)}
+  .sev.medium{background:var(--medium)} .sev.low{background:var(--low)} .sev.info{background:var(--info)}
+  .inc { background:var(--card); border:1px solid var(--line); border-left:5px solid var(--line);
+         border-radius:10px; padding:14px 18px; margin:14px 0; }
+  .inc.critical{border-left-color:var(--crit)} .inc.high{border-left-color:var(--high)}
+  .inc.medium{border-left-color:var(--medium)} .inc.low{border-left-color:var(--low)}
+  .inc h3 { margin:0 0 6px; font-size:1.05rem; }
+  .tag { display:inline-block; background:#eef1f5; border-radius:5px; padding:0 7px; margin:2px;
+         font-size:.8rem; }
+  .reco { background:#f0faf3; border:1px solid #cfe9d6; border-radius:8px; padding:8px 12px;
+          margin:8px 0; font-size:.9rem; }
+  table { width:100%; border-collapse:collapse; font-size:.85rem; margin-top:8px; }
+  th,td { border:1px solid var(--line); padding:4px 8px; text-align:left; vertical-align:top; }
+  th { background:#eef1f5; }
+  details > summary { cursor:pointer; color:var(--muted); font-size:.85rem; }
+  .ok { color:var(--low); font-weight:700; }
+  footer { margin-top:28px; color:var(--muted); font-size:.82rem; }
+</style>
+</head>
+<body><div class="wrap">
+  <h1>Rapport de sécurité VoIP</h1>
+  <p class="sub">Fichier : <b>attaque_mixte.pcap</b> · 12820 paquets ·
+     101.0 s · généré le 2026-12-27T22:41:40
+     · IA active</p>
+
+  <div class="cards">
+    <div class="card"><div class="n">5</div><div class="l">incidents</div></div>
+    <div class="card"><div class="n">933</div><div class="l">alertes</div></div>
+    <div class="card"><div class="n">1306</div><div class="l">messages SIP</div></div>
+    <div class="card"><div class="n">11512</div><div class="l">paquets RTP</div></div>
+    <div class="card"><div class="n">5</div><div class="l">sources suspectes</div></div>
+  </div>
+
+  
+    <h2>Incidents (5)</h2>
+    
+    <div class="inc critical">
+      <h3>INC-0004 — <span class="sev critical">CRITICAL</span>
+        depuis 10.0.0.2 · étape : impact</h3>
+      <div>
+        <span class="tag">arp_spoof</span><span class="tag">invite_flood</span>
+        · 4 alerte(s)
+        · détecteurs : <span class="tag">rule</span>
+        · cibles : 10.0.0.2
+      </div>
+      
+      <div class="reco">🛡 Dynamic ARP Inspection sur le commutateur ; VLAN voix isolé.
+        · Limiter le débit par IP (seau à jetons) ; fail2ban.
+        </div>
+      
+      <details>
+        <summary>Preuves (4 alerte(s), extrait evidence/INC-0004.pcap)</summary>
+        <table>
+          <tr><th>Instant</th><th>Règle / modèle</th><th>Grav.</th><th>Description</th><th>Exig.</th></tr>
+          
+          <tr><td>1085.0</td><td>DOS-INVITE-FLOOD-DST</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>Débit d'INVITE élevé vers une cible (inondation vue côté destination)</td><td>EF-06</td></tr>
+          
+          <tr><td>1086.0</td><td>DOS-INVITE-FLOOD-DST</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>Débit d'INVITE élevé vers une cible (inondation vue côté destination)</td><td>EF-06</td></tr>
+          
+          <tr><td>1087.0</td><td>DOS-INVITE-FLOOD-DST</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>Débit d'INVITE élevé vers une cible (inondation vue côté destination)</td><td>EF-06</td></tr>
+          
+          <tr><td>1101.0</td><td>INTERCEPT-ARP-SPOOF</td>
+              <td><span class="sev critical">critical</span></td>
+              <td>Changement d'association IP↔MAC (ARP spoofing : MITM possible sur la voix)</td><td>EF-06</td></tr>
+          
+        </table>
+      </details>
+    </div>
+    
+    <div class="inc high">
+      <h3>INC-0003 — <span class="sev high">HIGH</span>
+        depuis 10.0.0.66 · étape : impact</h3>
+      <div>
+        <span class="tag">bruteforce</span><span class="tag">dos</span><span class="tag">invite_flood</span><span class="tag">scan</span><span class="tag">spoofed_bye</span><span class="tag">spoofing</span><span class="tag">unknown</span>
+        · 925 alerte(s)
+        · détecteurs : <span class="tag">ml_anomaly</span><span class="tag">ml_supervised</span><span class="tag">rule</span>
+        · cibles : 10.0.0.2
+      </div>
+      
+      <div class="reco">🛡 Bannir l'IP (fail2ban) ; mots de passe forts ; verrouillage de compte.
+        · SIP/TLS ; vérifier l'ancrage d'enregistrement.
+        · Uniformiser les réponses d'erreur ; limiter OPTIONS/REGISTER.
+        · Limiter le débit par IP (seau à jetons) ; fail2ban.
+        · Activer SIP/TLS pour authentifier les requêtes intra-dialogue.
+        </div>
+      
+      <details>
+        <summary>Preuves (50 alerte(s), extrait evidence/INC-0003.pcap)</summary>
+        <table>
+          <tr><th>Instant</th><th>Règle / modèle</th><th>Grav.</th><th>Description</th><th>Exig.</th></tr>
+          
+          <tr><td>1050.0</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1050.0</td><td>RECON-SCAN</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>Balayage d'un grand nombre d'extensions depuis une IP (scan type SIPVicious)</td><td>EF-06</td></tr>
+          
+          <tr><td>1050.0</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1050.1</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1050.2</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1050.2</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1050.2</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1050.3</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1050.3</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1050.4</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1050.5</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1050.5</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1050.5</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1050.6</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1050.7</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1050.7</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1050.8</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1050.8</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1050.8</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1050.9</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1051.0</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1051.0</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1051.0</td><td>DOS-REQ-RESP-RATIO</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>Ratio réponses/requêtes faible sur 10 s (requêtes sans réponse : flood probable)</td><td>EF-06</td></tr>
+          
+          <tr><td>1051.0</td><td>RECON-SCAN</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>Balayage d'un grand nombre d'extensions depuis une IP (scan type SIPVicious)</td><td>EF-06</td></tr>
+          
+          <tr><td>1051.0</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1051.1</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1051.2</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1051.2</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1051.2</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1051.3</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1051.3</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1051.4</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1051.5</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1051.5</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1051.5</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1051.6</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1051.7</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1051.7</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1051.8</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1051.8</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1051.8</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1051.9</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1052.0</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1052.0</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1052.0</td><td>DOS-REQ-RESP-RATIO</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>Ratio réponses/requêtes faible sur 10 s (requêtes sans réponse : flood probable)</td><td>EF-06</td></tr>
+          
+          <tr><td>1052.0</td><td>RECON-SCAN</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>Balayage d'un grand nombre d'extensions depuis une IP (scan type SIPVicious)</td><td>EF-06</td></tr>
+          
+          <tr><td>1052.0</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1052.1</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1052.2</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+          <tr><td>1052.2</td><td>RECON-TOOL-FINGERPRINT</td>
+              <td><span class="sev medium">medium</span></td>
+              <td>User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)</td><td>EF-06</td></tr>
+          
+        </table>
+      </details>
+    </div>
+    
+    <div class="inc high">
+      <h3>INC-0005 — <span class="sev high">HIGH</span>
+        depuis 10.0.1.15 · étape : exploitation</h3>
+      <div>
+        <span class="tag">spoofing</span>
+        · 2 alerte(s)
+        · détecteurs : <span class="tag">rule</span>
+        · cibles : 10.0.0.2
+      </div>
+      
+      <div class="reco">🛡 SIP/TLS ; vérifier l'ancrage d'enregistrement.
+        </div>
+      
+      <details>
+        <summary>Preuves (2 alerte(s), extrait evidence/INC-0005.pcap)</summary>
+        <table>
+          <tr><th>Instant</th><th>Règle / modèle</th><th>Grav.</th><th>Description</th><th>Exig.</th></tr>
+          
+          <tr><td>1095.0</td><td>SPOOF-FROM-ELSEWHERE</td>
+              <td><span class="sev high">high</span></td>
+              <td>Requête d'un utilisateur enregistré, mais venue d'une autre IP que son enregistrement</td><td>EF-06</td></tr>
+          
+          <tr><td>1095.0</td><td>SPOOF-UA-CHANGE</td>
+              <td><span class="sev low">low</span></td>
+              <td>Changement de User-Agent pour une extension connue (terminal remplacé ?)</td><td>EF-06</td></tr>
+          
+        </table>
+      </details>
+    </div>
+    
+    <div class="inc low">
+      <h3>INC-0001 — <span class="sev low">LOW</span>
+        depuis 10.0.1.11 · étape : reconnaissance</h3>
+      <div>
+        <span class="tag">unknown</span>
+        · 1 alerte(s)
+        · détecteurs : <span class="tag">ml_anomaly</span>
+        
+      </div>
+      
+      <div class="reco">🛡 Aucune action : aucun incident retenu.
+        </div>
+      
+      <details>
+        <summary>Preuves (1 alerte(s), extrait evidence/INC-0001.pcap)</summary>
+        <table>
+          <tr><th>Instant</th><th>Règle / modèle</th><th>Grav.</th><th>Description</th><th>Exig.</th></tr>
+          
+          <tr><td>1015.0</td><td>ML-ANO-ANOMALY</td>
+              <td><span class="sev low">low</span></td>
+              <td>Détection IA (ml_anomaly) : anomaly (score 0.69)</td><td>EF-08</td></tr>
+          
+        </table>
+      </details>
+    </div>
+    
+    <div class="inc low">
+      <h3>INC-0002 — <span class="sev low">LOW</span>
+        depuis 10.0.1.19 · étape : reconnaissance</h3>
+      <div>
+        <span class="tag">unknown</span>
+        · 1 alerte(s)
+        · détecteurs : <span class="tag">ml_anomaly</span>
+        
+      </div>
+      
+      <div class="reco">🛡 Aucune action : aucun incident retenu.
+        </div>
+      
+      <details>
+        <summary>Preuves (1 alerte(s), extrait evidence/INC-0002.pcap)</summary>
+        <table>
+          <tr><th>Instant</th><th>Règle / modèle</th><th>Grav.</th><th>Description</th><th>Exig.</th></tr>
+          
+          <tr><td>1028.0</td><td>ML-ANO-ANOMALY</td>
+              <td><span class="sev low">low</span></td>
+              <td>Détection IA (ml_anomaly) : anomaly (score 0.69)</td><td>EF-08</td></tr>
+          
+        </table>
+      </details>
+    </div>
+    
+  
+
+  <footer>
+    AI-IDS-VoIP — rapport de sécurité VoIP (SIP/RTP).
+  </footer>
+</div></body></html>

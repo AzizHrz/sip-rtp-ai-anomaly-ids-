@@ -1,0 +1,31 @@
+# Laboratoire isolé pour produire du trafic VoIP NORMAL de référence.
+# Le réseau voicelan est "internal: true" : aucune route vers l'hôte ni vers Internet (ENF-09).
+# Les attaques ne sont PAS jouées ici : elles sont fabriquées par le générateur Python
+# lab/traffic_gen.py, qui écrit des PCAP étiquetés hors ligne. Rien d'offensif ne tourne.
+name: aiids-lab
+networks:
+  voicelan:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+services:
+  pbx:
+    build: ./pbx
+    hostname: pbx
+    networks:
+      voicelan:
+        ipv4_address: 172.30.0.2
+    cap_add: [NET_RAW]
+  clients:
+    build: ./clients
+    hostname: clients
+    networks:
+      voicelan:
+        ipv4_address: 172.30.0.10
+    cap_add: [NET_RAW]
+    command: ["sleep", "infinity"]
+    volumes:
+      - ./clients/scen:/scen:ro
+      - ../data/raw:/data
+    depends_on: [pbx]

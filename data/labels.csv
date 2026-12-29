@@ -1,0 +1,11 @@
+pcap,start,end,attacker_ip,attack_class,target
+normal.pcap,1000.000,1111.966,,normal,
+attack_invite_flood.pcap,1032.264,1035.264,10.0.0.66,invite_flood,10.0.0.2
+attack_invite_flood_low.pcap,1058.444,1088.444,10.0.0.66,invite_flood,10.0.0.2
+attack_register_flood.pcap,1033.864,1036.864,10.0.0.66,register_flood,10.0.0.2
+attack_scan.pcap,1041.554,1046.554,10.0.0.66,scan,10.0.0.2
+attack_bruteforce.pcap,1054.358,1062.358,10.0.0.66,bruteforce,10.0.0.2
+attack_malformed.pcap,1057.128,1061.128,10.0.0.66,malformed,10.0.0.2
+attack_spoofed_bye.pcap,1034.912,1035.012,10.0.0.66,spoofed_bye,10.0.0.2
+attack_rtp_injection.pcap,1026.839,1028.039,10.0.0.66,rtp_injection,10.0.0.2
+attack_arp_spoof.pcap,1052.962,1054.062,10.0.0.66,arp_spoof,10.0.0.2

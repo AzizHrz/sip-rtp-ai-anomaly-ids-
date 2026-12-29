@@ -1,0 +1,44 @@
+# Règles de QoS (seuils VoIP usuels). EF-09.
+# Toujours croisées avec l'état SIP : une dégradation hors appel n'est pas une attaque.
+rules:
+  - id: QOS-LATENCY-WARN
+    description: "Latence média supérieure à 150 ms (seuil recommandé pour la VoIP)"
+    severity: low
+    fact_type: rtcp_rtt
+    attack_class: qos
+    condition: "latency_ms > 150 and latency_ms <= 300"
+    requirement: EF-09
+
+  - id: QOS-LATENCY-CRIT
+    description: "Latence média supérieure à 300 ms (limite maximale acceptable)"
+    severity: medium
+    fact_type: rtcp_rtt
+    attack_class: qos
+    condition: "latency_ms > 300"
+    requirement: EF-09
+    recommendation: "Vérifier la charge réseau ; un DoS concomitant doit être écarté."
+
+  - id: QOS-LOSS-HIGH
+    description: "Pertes RTP supérieures à 3 % pendant un appel (seuil de qualité VoIP)"
+    severity: medium
+    fact_type: rtp_window
+    attack_class: qos
+    condition: "in_call and loss_pct > 3.0 and pkts >= 25"
+    requirement: EF-09
+
+  - id: QOS-JITTER-HIGH
+    description: "Gigue anormale pendant un appel (cible ≪ 150 ms)"
+    severity: low
+    fact_type: rtp_window
+    attack_class: qos
+    condition: "in_call and jitter_ms > 50.0 and pkts >= 25"
+    requirement: EF-09
+
+  - id: QOS-LOSS-UNDER-STRESS
+    description: "Pertes RTP élevées pendant une surcharge SIP (QoS dégradée par un DoS probable)"
+    severity: high
+    fact_type: rtp_window
+    attack_class: dos
+    condition: "sip_stress and loss_pct > 3.0 and pkts >= 25"
+    requirement: EF-09
+    recommendation: "Corréler avec l'inondation SIP détectée ; appliquer la limitation de débit."

@@ -1,0 +1,196 @@
+<!--
+  AI-IDS-VoIP — règles Wazuh (identifiants 100700 à 100799).
+
+  Chaîne d'évaluation :
+    100700  événement AI-IDS-VoIP (event.module = aiids)                    niveau 3
+     ├─ 100710…100721  alerte par classe d'attaque + technique MITRE ATT&CK  niveau 5 à 12
+     │    └─ 100790     gravité « critical » remontée par l'IDS              niveau 14
+     ├─ 100730…100733  repli par gravité (classes non listées, IA anomalie)  niveau 3 à 13
+     └─ 100750/100751  résumé d'incident corrélé (event.dataset = aiids.incident)
+    100760  rafale : 20 alertes de la même source.ip en 60 s                 niveau 12
+
+  Correspondance des niveaux : info/low → 3-5, medium → 7, high → 10, critical → 13-14.
+-->
+<group name="aiids,ids,voip,">
+
+  <rule id="100700" level="3">
+    <field name="event.module">^aiids$</field>
+    <description>AI-IDS-VoIP : événement de détection VoIP</description>
+  </rule>
+
+  <!-- ===================== alertes par classe d'attaque ===================== -->
+
+  <rule id="100710" level="6">
+    <if_sid>100700</if_sid>
+    <field name="event.dataset">^aiids.alert$</field>
+    <field name="attack_class">^scan$</field>
+    <description>AI-IDS-VoIP : balayage SIP (reconnaissance) depuis $(source.ip) [$(rule.id)]</description>
+    <mitre><id>T1595</id></mitre>
+    <group>aiids_alert,recon,</group>
+  </rule>
+
+  <rule id="100711" level="10">
+    <if_sid>100700</if_sid>
+    <field name="event.dataset">^aiids.alert$</field>
+    <field name="attack_class">^bruteforce$</field>
+    <description>AI-IDS-VoIP : force brute sur l'authentification SIP depuis $(source.ip) [$(rule.id)]</description>
+    <mitre><id>T1110</id></mitre>
+    <group>aiids_alert,authentication_failures,</group>
+  </rule>
+
+  <rule id="100712" level="12">
+    <if_sid>100700</if_sid>
+    <field name="event.dataset">^aiids.alert$</field>
+    <field name="attack_class">^invite_flood$|^register_flood$|^dos$</field>
+    <description>AI-IDS-VoIP : déni de service SIP ($(attack_class)) [$(rule.id)]</description>
+    <mitre><id>T1499.002</id></mitre>
+    <group>aiids_alert,dos,</group>
+  </rule>
+
+  <rule id="100713" level="12">
+    <if_sid>100700</if_sid>
+    <field name="event.dataset">^aiids.alert$</field>
+    <field name="attack_class">^spoofed_bye$</field>
+    <description>AI-IDS-VoIP : faux BYE, coupure d'appel usurpée depuis $(source.ip) [$(rule.id)]</description>
+    <mitre><id>T1565.002</id></mitre>
+    <group>aiids_alert,spoofing,</group>
+  </rule>
+
+  <rule id="100714" level="10">
+    <if_sid>100700</if_sid>
+    <field name="event.dataset">^aiids.alert$</field>
+    <field name="attack_class">^spoofing$</field>
+    <description>AI-IDS-VoIP : usurpation d'identité SIP depuis $(source.ip) [$(rule.id)]</description>
+    <mitre><id>T1036</id></mitre>
+    <group>aiids_alert,spoofing,</group>
+  </rule>
+
+  <rule id="100715" level="12">
+    <if_sid>100700</if_sid>
+    <field name="event.dataset">^aiids.alert$</field>
+    <field name="attack_class">^arp_spoof$</field>
+    <description>AI-IDS-VoIP : empoisonnement ARP (homme du milieu sur la voix) [$(rule.id)]</description>
+    <mitre><id>T1557.002</id></mitre>
+    <group>aiids_alert,mitm,</group>
+  </rule>
+
+  <rule id="100716" level="12">
+    <if_sid>100700</if_sid>
+    <field name="event.dataset">^aiids.alert$</field>
+    <field name="attack_class">^rtp_injection$</field>
+    <description>AI-IDS-VoIP : injection dans le flux média RTP [$(rule.id)]</description>
+    <mitre><id>T1565.002</id></mitre>
+    <group>aiids_alert,integrity,</group>
+  </rule>
+
+  <rule id="100717" level="8">
+    <if_sid>100700</if_sid>
+    <field name="event.dataset">^aiids.alert$</field>
+    <field name="attack_class">^interception$</field>
+    <description>AI-IDS-VoIP : risque d'interception (média non chiffré / downgrade) [$(rule.id)]</description>
+    <mitre><id>T1040</id></mitre>
+    <group>aiids_alert,confidentiality,</group>
+  </rule>
+
+  <rule id="100718" level="5">
+    <if_sid>100700</if_sid>
+    <field name="event.dataset">^aiids.alert$</field>
+    <field name="attack_class">^qos$</field>
+    <description>AI-IDS-VoIP : dégradation de QoS (gigue, pertes, débit) [$(rule.id)]</description>
+    <group>aiids_alert,qos,</group>
+  </rule>
+
+  <rule id="100719" level="6">
+    <if_sid>100700</if_sid>
+    <field name="event.dataset">^aiids.alert$</field>
+    <field name="detector">^ml_anomaly$</field>
+    <description>AI-IDS-VoIP : comportement anormal détecté par l'IA (Isolation Forest) depuis $(source.ip)</description>
+    <group>aiids_alert,anomaly,</group>
+  </rule>
+
+  <rule id="100720" level="6">
+    <if_sid>100700</if_sid>
+    <field name="event.dataset">^aiids.alert$</field>
+    <field name="attack_class">^malformed$</field>
+    <description>AI-IDS-VoIP : message SIP malformé (fuzzing possible) [$(rule.id)]</description>
+    <mitre><id>T1595.002</id></mitre>
+    <group>aiids_alert,recon,</group>
+  </rule>
+
+  <!-- ===================== repli par gravité =====================
+       Wazuh évalue les règles sœurs par niveau décroissant : sans l'exclusion (negate)
+       des classes déjà couvertes, une règle de repli de niveau supérieur l'emporterait. -->
+
+  <rule id="100730" level="13">
+    <if_sid>100700</if_sid>
+    <field name="event.dataset">^aiids.alert$</field>
+    <field name="attack_class" negate="yes">^scan$|^bruteforce$|^invite_flood$|^register_flood$|^dos$|^spoofed_bye$|^spoofing$|^arp_spoof$|^rtp_injection$|^interception$|^qos$|^malformed$</field>
+    <field name="detector" negate="yes">^ml_anomaly$</field>
+    <field name="log.level">^critical$</field>
+    <description>AI-IDS-VoIP : alerte critique [$(rule.id)] $(message)</description>
+    <group>aiids_alert,</group>
+  </rule>
+
+  <rule id="100731" level="10">
+    <if_sid>100700</if_sid>
+    <field name="event.dataset">^aiids.alert$</field>
+    <field name="attack_class" negate="yes">^scan$|^bruteforce$|^invite_flood$|^register_flood$|^dos$|^spoofed_bye$|^spoofing$|^arp_spoof$|^rtp_injection$|^interception$|^qos$|^malformed$</field>
+    <field name="detector" negate="yes">^ml_anomaly$</field>
+    <field name="log.level">^high$</field>
+    <description>AI-IDS-VoIP : alerte haute [$(rule.id)] $(message)</description>
+    <group>aiids_alert,</group>
+  </rule>
+
+  <rule id="100732" level="7">
+    <if_sid>100700</if_sid>
+    <field name="event.dataset">^aiids.alert$</field>
+    <field name="attack_class" negate="yes">^scan$|^bruteforce$|^invite_flood$|^register_flood$|^dos$|^spoofed_bye$|^spoofing$|^arp_spoof$|^rtp_injection$|^interception$|^qos$|^malformed$</field>
+    <field name="detector" negate="yes">^ml_anomaly$</field>
+    <field name="log.level">^medium$</field>
+    <description>AI-IDS-VoIP : alerte moyenne [$(rule.id)] $(message)</description>
+    <group>aiids_alert,</group>
+  </rule>
+
+  <rule id="100733" level="4">
+    <if_sid>100700</if_sid>
+    <field name="event.dataset">^aiids.alert$</field>
+    <field name="attack_class" negate="yes">^scan$|^bruteforce$|^invite_flood$|^register_flood$|^dos$|^spoofed_bye$|^spoofing$|^arp_spoof$|^rtp_injection$|^interception$|^qos$|^malformed$</field>
+    <field name="detector" negate="yes">^ml_anomaly$</field>
+    <description>AI-IDS-VoIP : alerte basse [$(rule.id)] $(message)</description>
+    <group>aiids_alert,</group>
+  </rule>
+
+  <!-- ===================== incidents corrélés par l'IDS ===================== -->
+
+  <rule id="100750" level="12">
+    <if_sid>100700</if_sid>
+    <field name="event.dataset">^aiids.incident$</field>
+    <field name="log.level">^high$|^critical$</field>
+    <description>AI-IDS-VoIP : incident $(incident_id) ($(log.level)) depuis $(source.ip) : $(attack_class)</description>
+    <group>aiids_incident,</group>
+  </rule>
+
+  <rule id="100751" level="8">
+    <if_sid>100700</if_sid>
+    <field name="event.dataset">^aiids.incident$</field>
+    <description>AI-IDS-VoIP : incident $(incident_id) ($(log.level)) depuis $(source.ip) : $(attack_class)</description>
+    <group>aiids_incident,</group>
+  </rule>
+
+  <!-- ===================== escalade ===================== -->
+
+  <rule id="100790" level="14">
+    <if_sid>100710,100711,100712,100713,100714,100715,100716,100717</if_sid>
+    <field name="log.level">^critical$</field>
+    <description>AI-IDS-VoIP : CRITIQUE — $(attack_class) [$(rule.id)] $(message)</description>
+    <group>aiids_alert,aiids_critical,</group>
+  </rule>
+
+  <rule id="100760" level="12" frequency="20" timeframe="60">
+    <if_matched_group>aiids_alert</if_matched_group>
+    <same_field>source.ip</same_field>
+    <description>AI-IDS-VoIP : rafale d'alertes VoIP depuis $(source.ip) (20 en 60 s)</description>
+    <group>aiids_burst,</group>
+  </rule>
+
+</group>

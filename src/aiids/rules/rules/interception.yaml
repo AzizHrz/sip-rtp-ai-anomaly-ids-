@@ -1,0 +1,61 @@
+# Règles d'interception (écoute, MITM) — confidentialité du flux voix. EF-06.
+rules:
+  - id: INTERCEPT-RTP-SOURCE-MISMATCH
+    description: "RTP reçu d'une IP:port absente de la négociation SDP (RTP Bleed / injection)"
+    severity: high
+    fact_type: rtp_source_mismatch
+    attack_class: rtp_injection
+    condition: "True"
+    requirement: EF-06
+    recommendation: "Activer strictrtp et SRTP ; filtrer le média aux adresses négociées."
+
+  - id: INTERCEPT-RTP-UNALLOCATED
+    description: "RTP vers un port non alloué par une négociation SDP connue"
+    severity: medium
+    fact_type: rtp_unallocated_port
+    attack_class: rtp_injection
+    condition: "True"
+    requirement: EF-06
+
+  - id: INTERCEPT-RTP-SSRC-CHANGE
+    description: "Changement de SSRC au milieu d'un flux RTP établi (détournement de média)"
+    severity: medium
+    fact_type: rtp_ssrc_change
+    attack_class: rtp_injection
+    condition: "call_id != ''"
+    requirement: EF-06
+
+  - id: INTERCEPT-RTCP-SHORT
+    description: "Paquet RTCP de moins de 8 octets (sonde ou injection)"
+    severity: low
+    fact_type: rtcp_short
+    attack_class: interception
+    condition: "True"
+    requirement: EF-06
+
+  - id: INTERCEPT-SRTP-DOWNGRADE
+    description: "Offre SRTP (SAVP) répondue en RTP clair (AVP) : rétrogradation du chiffrement"
+    severity: high
+    fact_type: sip
+    attack_class: interception
+    condition: "srtp_downgrade"
+    requirement: EF-06
+    recommendation: "Refuser la négociation si l'offre sécurisée n'est pas respectée."
+
+  - id: INTERCEPT-CRYPTO-CLEARTEXT
+    description: "Clé SRTP (a=crypto) transportée sur du SIP non chiffré (clé exposée)"
+    severity: medium
+    fact_type: sip
+    attack_class: interception
+    condition: "crypto_cleartext and transport != 'tls'"
+    requirement: EF-06
+    recommendation: "Transporter la signalisation sur SIP/TLS (port 5061)."
+
+  - id: INTERCEPT-ARP-SPOOF
+    description: "Changement d'association IP↔MAC (ARP spoofing : MITM possible sur la voix)"
+    severity: critical
+    fact_type: arp_change
+    attack_class: arp_spoof
+    condition: "protected"
+    requirement: EF-06
+    recommendation: "Activer le Dynamic ARP Inspection sur le commutateur ; isoler le VLAN voix."

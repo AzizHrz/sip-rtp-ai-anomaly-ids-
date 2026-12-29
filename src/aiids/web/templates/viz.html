@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-IDS-VoIP — tableau de bord interactif</title>
+<style>
+  :root { --bg:#0f1419; --panel:#171d24; --line:#26303a; --ink:#e6e9ec; --muted:#8a949e;
+          --crit:#b02a37; --high:#d9534f; --medium:#e08e0b; --low:#2d8a4e; --info:#5b6670; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:14px/1.5 "Segoe UI",system-ui,Arial,sans-serif; }
+  header { display:flex; align-items:center; gap:16px; padding:12px 22px;
+           border-bottom:1px solid var(--line); background:#111820; }
+  header h1 { font-size:1.1rem; margin:0; }
+  header .sub { color:var(--muted); }
+  header a { color:#9cd0ff; margin-left:auto; text-decoration:none; }
+  main { padding:16px 22px 40px; }
+  .kpis { display:grid; grid-template-columns:repeat(6, 1fr); gap:12px; margin-bottom:14px; }
+  .kpi { background:var(--panel); border:1px solid var(--line); border-radius:10px;
+         padding:10px 14px; }
+  .kpi .n { font-size:1.6rem; font-weight:700; }
+  .kpi .l { color:var(--muted); font-size:.8rem; }
+  .grid { display:grid; grid-template-columns:1.4fr 1fr; gap:14px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px;
+           padding:10px 12px; }
+  .panel h2 { font-size:.92rem; margin:2px 4px 6px; color:#cfd6dc; }
+  .chart { width:100%; height:300px; }
+  .wide { grid-column:1 / -1; }
+  table { width:100%; border-collapse:collapse; font-size:.82rem; }
+  th, td { border-bottom:1px solid var(--line); padding:5px 8px; text-align:left; }
+  th { color:var(--muted); font-weight:600; }
+  .sev { border-radius:5px; padding:1px 7px; color:#fff; font-weight:700; font-size:.75rem; }
+  .critical{background:var(--crit)} .high{background:var(--high)} .medium{background:var(--medium)}
+  .low{background:var(--low)} .info{background:var(--info)}
+  #err { color:#ffb4b4; }
+  .badge { background:#b02a37; color:#fff; border-radius:6px; padding:2px 10px; font-weight:700;
+           font-size:.8rem; animation:pulse 1.6s ease-in-out infinite; }
+  .badge.done { background:#2d8a4e; animation:none; }
+  @keyframes pulse { 50% { opacity:.55; } }
+</style>
+<script src="/static/echarts.min.js"></script>
+</head>
+<body>
+<header>
+  <h1>AI-IDS-VoIP · centre de supervision VoIP</h1>
+  <span class="sub" id="pcap">chargement…</span>
+  <span class="badge" id="live" style="display:none"></span>
+  <a href="/">rapport détaillé →</a>
+</header>
+<main>
+  <p id="err"></p>
+  <section class="kpis" id="kpis"></section>
+  <section class="grid">
+    <div class="panel wide"><h2>Chronologie des incidents (glisser pour zoomer)</h2>
+      <div class="chart" id="timeline"></div></div>
+    <div class="panel"><h2>Alertes par seconde et par détecteur</h2>
+      <div class="chart" id="rate"></div></div>
+    <div class="panel"><h2>Incidents par gravité</h2><div class="chart" id="severity"></div></div>
+    <div class="panel"><h2>Graphe attaquants → cibles</h2><div class="chart" id="graph"></div></div>
+    <div class="panel"><h2>Étapes de la chaîne d'attaque · classes</h2>
+      <div class="chart" id="stage"></div></div>
+    <div class="panel wide"><h2>Incidents</h2><table id="incidents"></table></div>
+  </section>
+</main>
+<script>
+const SEV = {info:"#5b6670", low:"#2d8a4e", medium:"#e08e0b", high:"#d9534f", critical:"#b02a37"};
+const DET = {rule:"#4f8fd1", ml_supervised:"#a77be0", ml_anomaly:"#e0a83a"};
+const AXIS = {axisLine:{lineStyle:{color:"#4a5561"}}, splitLine:{lineStyle:{color:"#222b34"}},
+              axisLabel:{color:"#aab3bb"}};
+const CH = {}, LAST = {};
+// instance ECharts unique par graphe ; une mise à jour identique est ignorée (pas de
+// scintillement ni de relance du graphe de force pendant le rafraîchissement en direct)
+function chart(id) {
+  if (!CH[id]) {
+    CH[id] = echarts.init(document.getElementById(id), "dark", {renderer:"canvas"});
+    window.addEventListener("resize", () => CH[id].resize());
+  }
+  return {setOption: (opt) => {
+    const key = JSON.stringify(opt);
+    if (LAST[id] === key) return;
+    LAST[id] = key;
+    CH[id].setOption(opt, {replaceMerge:["series"]});
+  }};
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",
+                                                              '"':"&quot;"}[c])); }
+
+async function refresh() {
+  if (typeof echarts === "undefined") {
+    document.getElementById("err").textContent =
+      "ECharts introuvable (/static/echarts.min.js) : les graphes interactifs sont désactivés.";
+    return;
+  }
+  const d = await (await fetch("/api/viz", {cache:"no-store"})).json();
+  const status = d.status || {live:false};
+  const badge = document.getElementById("live");
+  if (status.live) {
+    badge.style.display = "inline-block";
+    badge.className = status.finished ? "badge done" : "badge";
+    badge.textContent = status.finished ? `REJEU TERMINÉ · ${status.total_s} s`
+      : `● EN DIRECT · ${status.elapsed_s} / ${status.total_s} s (${status.percent} %)`;
+  }
+  const s = d.summary || {}; const c = d.counters || {};
+  document.getElementById("pcap").textContent = d.pcap ? "capture : " + d.pcap : "aucune analyse";
+  const kpis = [["incidents", s.incident_count || 0], ["alertes", s.alert_count || 0],
+                ["sources suspectes", (s.attackers || []).length], ["paquets", c.packets || 0],
+                ["messages SIP", c.sip || 0], ["paquets RTP", c.rtp || 0]];
+  document.getElementById("kpis").innerHTML = kpis.map(([l, n]) =>
+    `<div class="kpi"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+  const bg = {backgroundColor:"transparent"};
+
+  // chronologie : barres personnalisées (début → fin) par incident
+  const rows = d.timeline || [];
+  chart("timeline").setOption({...bg,
+    tooltip:{formatter:p => { const r = rows[p.value[0]]; return `<b>${esc(r.id)}</b> · ${esc(r.attacker)}<br>`
+      + `${esc(r.severity)} · ${esc(r.stage)}<br>${r.classes.map(esc).join(", ")}<br>`
+      + `${r.start}s → ${r.end}s · ${r.alerts} alerte(s)`; }},
+    grid:{left:150, right:30, top:10, bottom:50},
+    dataZoom:[{type:"slider", xAxisIndex:0, bottom:8, height:16}, {type:"inside", xAxisIndex:0}],
+    xAxis:{type:"value", name:"s", ...AXIS},
+    yAxis:{type:"category", inverse:true, data:rows.map(r => `${r.id} · ${r.attacker}`), ...AXIS},
+    series:[{type:"custom", encode:{x:[1, 2], y:0},
+      renderItem:(params, api) => { const y = api.value(0); const a = api.coord([api.value(1), y]);
+        const b = api.coord([Math.max(api.value(2), api.value(1) + 0.6), y]);
+        const h = api.size([0, 1])[1] * 0.6;
+        return {type:"rect", shape:{x:a[0], y:a[1] - h / 2, width:Math.max(b[0] - a[0], 3), height:h},
+                style:{fill:SEV[rows[y].severity]}}; },
+      data:rows.map((r, i) => [i, r.start, r.end])}]});
+
+  // débit d'alertes empilé
+  const rate = d.rate || {seconds:[]};
+  chart("rate").setOption({...bg, tooltip:{trigger:"axis"}, legend:{top:0, right:10, textStyle:{color:"#cfd6dc"}},
+    grid:{left:50, right:20, top:44, bottom:56},
+    dataZoom:[{type:"slider", bottom:8, height:16}, {type:"inside"}],
+    xAxis:{type:"category", data:rate.seconds, name:"s", ...AXIS},
+    yAxis:{type:"log", logBase:10, min:1, name:"alertes/s", ...AXIS},
+    series:["rule", "ml_supervised", "ml_anomaly"].filter(k => (rate[k] || []).some(v => v > 0))
+      .map(k => ({name:k, type:"bar", stack:"a", itemStyle:{color:DET[k]},
+                  data:rate[k].map(v => v || null)}))});
+
+  // gravité : anneau
+  const sev = d.severity || {};
+  chart("severity").setOption({...bg, tooltip:{trigger:"item"},
+    legend:{bottom:0, textStyle:{color:"#cfd6dc"}},
+    series:[{type:"pie", radius:["45%", "72%"], label:{color:"#e6e9ec"},
+      data:Object.entries(sev).filter(([, n]) => n > 0)
+        .map(([k, n]) => ({name:k, value:n, itemStyle:{color:SEV[k]}}))}]});
+
+  // graphe attaquants → cibles
+  const g = d.graph || {nodes:[], links:[]};
+  const top = Math.max(1, ...g.links.map(l => l.weight));
+  chart("graph").setOption({...bg, tooltip:{},
+    legend:{data:["attaquant", "cible"], bottom:0, textStyle:{color:"#cfd6dc"}},
+    series:[{type:"graph", layout:"force", roam:true, draggable:true,
+      force:{repulsion:260, edgeLength:110}, edgeSymbol:["none", "arrow"],
+      categories:[{name:"attaquant", itemStyle:{color:"#d9534f"}},
+                  {name:"cible", itemStyle:{color:"#4f8fd1"}}],
+      label:{show:true, color:"#e6e9ec", position:"right", fontSize:11},
+      data:g.nodes.map(n => ({name:n.id, category:n.role === "attaquant" ? 0 : 1,
+                              symbolSize:n.role === "attaquant" ? 26 : 20})),
+      links:g.links.map(l => ({source:l.source, target:l.target, value:l.weight,
+                               lineStyle:{width:1 + 5 * l.weight / top, color:"#6f7c88",
+                                          curveness:0.1}}))}]});
+
+  // étapes + classes
+  const st = d.stage || {}; const cl = d.classes || {};
+  chart("stage").setOption({...bg, tooltip:{},
+    grid:[{left:100, right:"58%", top:10, bottom:20}, {left:"62%", right:20, top:10, bottom:20}],
+    xAxis:[{gridIndex:0, type:"value", minInterval:1, ...AXIS},
+           {gridIndex:1, type:"value", minInterval:1, ...AXIS}],
+    yAxis:[{gridIndex:0, type:"category", inverse:true, data:Object.keys(st), ...AXIS},
+           {gridIndex:1, type:"category", inverse:true, data:Object.keys(cl), ...AXIS,
+            axisLabel:{color:"#e6e9ec", fontSize:10}}],
+    series:[{type:"bar", xAxisIndex:0, yAxisIndex:0, data:Object.values(st),
+             itemStyle:{color:"#4f8fd1"}},
+            {type:"bar", xAxisIndex:1, yAxisIndex:1, data:Object.values(cl),
+             itemStyle:{color:"#a77be0", opacity:0.85}}]});
+
+  document.getElementById("incidents").innerHTML =
+    "<tr><th>Incident</th><th>Gravité</th><th>Source</th><th>Étape</th><th>Classes</th>"
+    + "<th>Début (s)</th><th>Fin (s)</th><th>Alertes</th></tr>"
+    + rows.map(r => `<tr><td>${esc(r.id)}</td><td><span class="sev ${esc(r.severity)}">`
+      + `${esc(r.severity)}</span></td><td>${esc(r.attacker)}</td><td>${esc(r.stage)}</td>`
+      + `<td>${r.classes.map(esc).join(", ")}</td><td>${r.start}</td><td>${r.end}</td>`
+      + `<td>${r.alerts}</td></tr>`).join("");
+  return status;
+}
+let timer = null;
+async function tick() {
+  try {
+    const st = await refresh();
+    if (st && st.live && !st.finished && !timer) timer = setInterval(tick, 1500);
+    if (st && st.finished && timer) { clearInterval(timer); timer = null; }
+  } catch (e) { document.getElementById("err").textContent = "Erreur : " + e; }
+}
+tick();
+</script>
+</body>
+</html>

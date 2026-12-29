@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rapport de sécurité VoIP — {{ r.pcap }}</title>
+<style>
+  :root { --bg:#f7f8fa; --ink:#1d2329; --muted:#5b6670; --line:#dde1e6; --card:#fff;
+          --crit:#b02a37; --high:#d9534f; --medium:#e08e0b; --low:#2d8a4e; --info:#5b6670; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:15px/1.55 "Segoe UI",system-ui,Arial,sans-serif; }
+  .wrap { max-width:980px; margin:0 auto; padding:24px 18px 64px; }
+  h1 { font-size:1.5rem; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 18px; }
+  .cards { display:flex; gap:12px; flex-wrap:wrap; margin:16px 0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px;
+          padding:12px 16px; flex:1; min-width:130px; }
+  .card .n { font-size:1.6rem; font-weight:700; }
+  .card .l { color:var(--muted); font-size:.85rem; }
+  .sev { display:inline-block; border-radius:6px; color:#fff; padding:1px 8px; font-size:.78rem;
+         font-weight:700; }
+  .sev.critical{background:var(--crit)} .sev.high{background:var(--high)}
+  .sev.medium{background:var(--medium)} .sev.low{background:var(--low)} .sev.info{background:var(--info)}
+  .inc { background:var(--card); border:1px solid var(--line); border-left:5px solid var(--line);
+         border-radius:10px; padding:14px 18px; margin:14px 0; }
+  .inc.critical{border-left-color:var(--crit)} .inc.high{border-left-color:var(--high)}
+  .inc.medium{border-left-color:var(--medium)} .inc.low{border-left-color:var(--low)}
+  .inc h3 { margin:0 0 6px; font-size:1.05rem; }
+  .tag { display:inline-block; background:#eef1f5; border-radius:5px; padding:0 7px; margin:2px;
+         font-size:.8rem; }
+  .reco { background:#f0faf3; border:1px solid #cfe9d6; border-radius:8px; padding:8px 12px;
+          margin:8px 0; font-size:.9rem; }
+  table { width:100%; border-collapse:collapse; font-size:.85rem; margin-top:8px; }
+  th,td { border:1px solid var(--line); padding:4px 8px; text-align:left; vertical-align:top; }
+  th { background:#eef1f5; }
+  details > summary { cursor:pointer; color:var(--muted); font-size:.85rem; }
+  .ok { color:var(--low); font-weight:700; }
+  .fig { background:var(--card); border:1px solid var(--line); border-radius:10px;
+         padding:10px 14px; margin:12px 0; page-break-inside:avoid; }
+  .fig svg { width:100%; height:auto; }
+  .fig figcaption { color:var(--muted); font-size:.8rem; margin-top:4px; }
+  footer { margin-top:28px; color:var(--muted); font-size:.82rem; }
+</style>
+</head>
+<body><div class="wrap">
+  <h1>Rapport de sécurité VoIP</h1>
+  <p class="sub">Fichier : <b>{{ r.pcap }}</b> · {{ r.packet_count }} paquets ·
+     {{ "%.1f"|format(r.duration_s) }} s · généré le {{ r.generated_at[:19] }}
+     {% if r.used_ml %}· IA active{% else %}· règles seules{% endif %}</p>
+
+  <div class="cards">
+    <div class="card"><div class="n">{{ r.summary.incident_count }}</div><div class="l">incidents</div></div>
+    <div class="card"><div class="n">{{ r.summary.alert_count }}</div><div class="l">alertes</div></div>
+    <div class="card"><div class="n">{{ r.counters.get('sip',0) }}</div><div class="l">messages SIP</div></div>
+    <div class="card"><div class="n">{{ r.counters.get('rtp',0) }}</div><div class="l">paquets RTP</div></div>
+    <div class="card"><div class="n">{{ r.summary.attackers|length }}</div><div class="l">sources suspectes</div></div>
+  </div>
+
+  {% if charts %}
+    <h2>Visualisations</h2>
+    {% for key, caption in [
+        ("timeline", "Figure 1 — Chronologie des incidents : une barre par incident, de la première à la dernière alerte, colorée par gravité."),
+        ("rate", "Figure 2 — Alertes par seconde, empilées par détecteur (échelle symlog : les rafales de DoS n'écrasent pas le reste)."),
+        ("distribution", "Figure 3 — Répartition des incidents par gravité et par étape atteinte (reconnaissance → accès → exploitation → impact)."),
+        ("graph", "Figure 4 — Graphe attaquant → cibles ; l'épaisseur d'une flèche est proportionnelle au nombre d'alertes."),
+    ] if charts.get(key) %}
+    <figure class="fig">{{ charts[key]|safe }}<figcaption>{{ caption }}</figcaption></figure>
+    {% endfor %}
+  {% endif %}
+
+  {% if not r.incidents %}
+    <p class="ok">✓ Aucun incident de sécurité détecté sur cette capture.</p>
+  {% else %}
+    <h2>Incidents ({{ r.summary.incident_count }})</h2>
+    {% for inc in r.incidents %}
+    <div class="inc {{ inc.severity }}">
+      <h3>{{ inc.id }} — <span class="sev {{ inc.severity }}">{{ inc.severity|upper }}</span>
+        depuis {{ inc.attacker_ip }} · étape : {{ inc.stage }}</h3>
+      <div>
+        {% for c in inc.attack_classes %}<span class="tag">{{ c }}</span>{% endfor %}
+        · {{ inc.alert_count }} alerte(s)
+        · détecteurs : {% for d in inc.detectors %}<span class="tag">{{ d }}</span>{% endfor %}
+        {% if inc.targets %}· cibles : {{ inc.targets|join(', ') }}{% endif %}
+      </div>
+      {% if inc.recommendations %}
+      <div class="reco">🛡 {% for rec in inc.recommendations %}{{ rec }}
+        {% if not loop.last %}· {% endif %}{% endfor %}</div>
+      {% endif %}
+      <details>
+        <summary>Preuves ({{ inc.alerts|length }} alerte(s), extrait evidence/{{ inc.id }}.pcap)</summary>
+        <table>
+          <tr><th>Instant</th><th>Règle / modèle</th><th>Grav.</th><th>Description</th><th>Exig.</th></tr>
+          {% for a in inc.alerts %}
+          <tr><td>{{ "%.1f"|format(a.ts) }}</td><td>{{ a.rule_id }}</td>
+              <td><span class="sev {{ a.severity }}">{{ a.severity }}</span></td>
+              <td>{{ a.description }}</td><td>{{ a.requirement }}</td></tr>
+          {% endfor %}
+        </table>
+      </details>
+    </div>
+    {% endfor %}
+  {% endif %}
+
+  <footer>
+    AI-IDS-VoIP — rapport de sécurité VoIP (SIP/RTP).
+  </footer>
+</div></body></html>

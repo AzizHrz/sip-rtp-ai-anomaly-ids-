@@ -1,0 +1,28 @@
+# Configuration par défaut d'AI-IDS-VoIP
+capture:
+  bpf: "udp or tcp or arp"
+  sip_ports: [5060, 5061]
+qos:
+  latency_warn_ms: 150      # seuil de latence VoIP (150 ms préférable, 300 ms max)
+  latency_crit_ms: 300      # seuil de latence VoIP (300 ms max)
+  loss_pct: 3.0             # pertes acceptables en VoIP : 1 à 3 %
+  jitter_ms: 30.0
+dos:
+  invite_rate_per_s: 20
+  register_rate_per_s: 20
+  low_rate_window_s: 60
+  low_rate_invites: 60
+  low_rate_min_unanswered_ratio: 0.7
+  req_resp_ratio_min: 0.7
+  min_requests_for_ratio: 30
+  auth_failures: 10
+  rtp_rate_factor: 3.0
+incidents:
+  window_s: 60
+protected_hosts: []         # IP du PBX ou de la passerelle (vide = toutes)
+trusted_relays: []          # relais SIP de confiance, exclus des contrôles par source
+ml:
+  seed: 42
+  windows_s: [1, 10, 60]
+privacy:
+  keep_payload: false

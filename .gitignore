@@ -1,0 +1,46 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+data/raw/
+data/processed/
+*.pcap
+*.pcapng
+!tests/fixtures/*.pcap
+models/*.bin
+models/pretrained/
+models/**/*.onnx
+models/**/*.pt
+models/**/*.joblib
+models/**/*.safetensors
+reports/
+
+# SIEM : certificats générés et alertes exportées
+siem/wazuh/config/wazuh_indexer_ssl_certs/
+siem/data/*.jsonl
+
+docs/presentation/
+docs/rapport/
+docs/rapport_visu/
+scripts/build_presentation.js
+scripts/build_presentation_finale.js
+scripts/build_discours.py
+scripts/build_discours_docx.js
+scripts/build_discours_md.py
+scripts/build_rapport_docx.js
+scripts/build_rapport_pdf.py
+
+# Fichiers de travail hors dépôt public
+docs/FAQ.md
+README.academique.md
+Relation avec Convergence IP.md
+STEPS.md
+
+# Secrets du laboratoire SIEM (voir siem/wazuh/.env.example)
+siem/wazuh/.env
+siem/wazuh/config/wazuh_dashboard/wazuh.yml

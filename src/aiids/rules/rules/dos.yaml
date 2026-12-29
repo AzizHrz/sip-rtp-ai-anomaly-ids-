@@ -1,0 +1,85 @@
+# Règles de déni de service et de reconnaissance. EF-06.
+rules:
+  - id: DOS-INVITE-FLOOD
+    description: "Débit d'INVITE élevé depuis une seule IP source (inondation INVITE)"
+    severity: high
+    fact_type: src_window
+    attack_class: invite_flood
+    condition: "not relay and invites_1s >= 100"
+    requirement: EF-06
+    recommendation: "Limiter le débit par IP (seau à jetons) ; fail2ban sur le PBX."
+
+  - id: DOS-INVITE-FLOOD-DST
+    description: "Débit d'INVITE élevé vers une cible (inondation vue côté destination)"
+    severity: medium
+    fact_type: dst_window
+    attack_class: invite_flood
+    condition: "not relay and invites_1s >= 100"
+    requirement: EF-06
+
+  - id: DOS-INVITE-FLOOD-LOW
+    description: "Beaucoup d'appels non aboutis sur 60 s (inondation à bas débit)"
+    severity: medium
+    fact_type: src_window
+    attack_class: invite_flood
+    condition: "not relay and calls_60s >= 30 and unresolved_ratio_60s >= 0.7"
+    requirement: EF-06
+
+  - id: DOS-REGISTER-FLOOD
+    description: "Débit de REGISTER élevé depuis une seule IP (inondation REGISTER)"
+    severity: high
+    fact_type: src_window
+    attack_class: register_flood
+    condition: "not relay and registers_1s >= 100"
+    requirement: EF-06
+    recommendation: "Limiter les REGISTER par IP ; surveiller les échecs d'authentification."
+
+  - id: DOS-REQ-RESP-RATIO
+    description: "Ratio réponses/requêtes faible sur 10 s (requêtes sans réponse : flood probable)"
+    severity: medium
+    fact_type: src_window
+    attack_class: dos
+    condition: "not relay and requests_10s >= 30 and resp_ratio_10s < 0.7"
+    requirement: EF-06
+
+  - id: RECON-BRUTEFORCE
+    description: "Nombreux échecs d'authentification reçus par une IP (force brute SIP)"
+    severity: high
+    fact_type: src_window
+    attack_class: bruteforce
+    condition: "auth_failures_60s >= 10"
+    requirement: EF-06
+    recommendation: "Bannir l'IP (fail2ban) ; renforcer les mots de passe des extensions."
+
+  - id: RECON-SCAN
+    description: "Balayage d'un grand nombre d'extensions depuis une IP (scan type SIPVicious)"
+    severity: medium
+    fact_type: src_window
+    attack_class: scan
+    condition: "not relay and distinct_to_60s >= 20"
+    requirement: EF-06
+    recommendation: "Masquer les réponses d'erreur distinctives ; limiter OPTIONS/REGISTER."
+
+  - id: RECON-TOOL-FINGERPRINT
+    description: "User-Agent d'un outil d'attaque connu (SIPVicious, sipsak, Mr.SIP...)"
+    severity: medium
+    fact_type: sip
+    attack_class: scan
+    condition: "tool != '' and not relay"
+    requirement: EF-06
+
+  - id: DOS-MALFORMED
+    description: "Message SIP malformé (fuzzing ou tentative d'exploitation du parseur)"
+    severity: low
+    fact_type: sip
+    attack_class: malformed
+    condition: "malformed"
+    requirement: EF-02
+
+  - id: DOS-RTP-FLOOD
+    description: "Débit RTP très supérieur au débit attendu du codec (inondation RTP)"
+    severity: high
+    fact_type: rtp_window
+    attack_class: rtp_injection
+    condition: "linked and rate_ratio >= 3.0 and pkts >= 50"
+    requirement: EF-06

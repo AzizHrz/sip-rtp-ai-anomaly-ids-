@@ -1,0 +1,76 @@
+# Règles de spoofing (usurpation d'identité SIP). EF-06.
+rules:
+  - id: SPOOF-BYE-FOREIGN
+    description: "BYE envoyé par une IP absente du dialogue (tentative de coupure d'appel)"
+    severity: high
+    fact_type: sip
+    attack_class: spoofed_bye
+    condition: "method == 'BYE' and bye_foreign"
+    requirement: EF-06
+    recommendation: "Activer SIP sur TLS pour authentifier les requêtes intra-dialogue."
+
+  - id: SPOOF-BYE-ORPHAN
+    description: "BYE pour un Call-ID inconnu (dialogue jamais établi vu par la sonde)"
+    severity: low
+    fact_type: sip
+    attack_class: spoofed_bye
+    condition: "method == 'BYE' and bye_orphan and not relay"
+    requirement: EF-06
+
+  - id: SPOOF-FROM-ELSEWHERE
+    description: "Requête d'un utilisateur enregistré, mais venue d'une autre IP que son enregistrement"
+    severity: high
+    fact_type: sip
+    attack_class: spoofing
+    condition: "from_registered_elsewhere"
+    requirement: EF-06
+    recommendation: "Vérifier l'ancrage d'enregistrement ; exiger l'authentification des INVITE."
+
+  - id: SPOOF-VIA-MISMATCH
+    description: "En-tête Via avec une IP différente de l'IP source et sans paramètre received"
+    severity: medium
+    fact_type: sip
+    attack_class: spoofing
+    condition: "via_mismatch"
+    requirement: EF-06
+
+  - id: SPOOF-CONTACT-MISMATCH
+    description: "Contact annonçant une IP différente de l'IP source du paquet"
+    severity: low
+    fact_type: sip
+    attack_class: spoofing
+    condition: "contact_mismatch and method in ['REGISTER', 'INVITE']"
+    requirement: EF-06
+
+  - id: SPOOF-AUTH-MISMATCH
+    description: "Nom d'utilisateur d'authentification différent du From (identité incohérente)"
+    severity: medium
+    fact_type: sip
+    attack_class: spoofing
+    condition: "auth_mismatch"
+    requirement: EF-06
+
+  - id: SPOOF-PAI-MISMATCH
+    description: "P-Asserted-Identity différent de l'utilisateur authentifié"
+    severity: medium
+    fact_type: sip
+    attack_class: spoofing
+    condition: "pai_mismatch"
+    requirement: EF-06
+
+  - id: SPOOF-UA-CHANGE
+    description: "Changement de User-Agent pour une extension connue (terminal remplacé ?)"
+    severity: low
+    fact_type: sip
+    attack_class: spoofing
+    condition: "ua_changed and method in ['REGISTER', 'INVITE']"
+    requirement: EF-06
+
+  - id: SPOOF-REGISTER-REBIND
+    description: "REGISTER réassociant un Contact vers une nouvelle IP sans défi 401/407 préalable"
+    severity: high
+    fact_type: register_rebind
+    attack_class: spoofing
+    condition: "not challenged"
+    requirement: EF-06
+    recommendation: "Imposer l'authentification Digest sur tous les REGISTER."

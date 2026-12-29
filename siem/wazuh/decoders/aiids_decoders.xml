@@ -1,0 +1,21 @@
+<!--
+  AI-IDS-VoIP — décodeurs Wazuh.
+
+  1) Fichier JSON lines lu par le logcollector (<log_format>json</log_format>) :
+     le décodeur natif « json » de Wazuh extrait déjà tous les champs ECS
+     (event.module, log.level, source.ip, rule.id, attack_class…) ; aucun décodeur
+     supplémentaire n'est nécessaire et les règles de aiids_rules.xml s'appliquent.
+
+  2) Transport syslog (une ligne « aiids: {json} » envoyée par un capteur distant) :
+     les décodeurs ci-dessous reconnaissent le programme « aiids » puis délèguent
+     la charge utile au greffon JSON_Decoder, ce qui produit exactement les mêmes
+     champs : les mêmes règles s'appliquent donc aux deux transports.
+-->
+<decoder name="aiids">
+  <program_name>^aiids$</program_name>
+</decoder>
+
+<decoder name="aiids-json">
+  <parent>aiids</parent>
+  <plugin_decoder>JSON_Decoder</plugin_decoder>
+</decoder>
